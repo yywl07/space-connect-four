@@ -1,0 +1,13 @@
+page {
+  background: #ede8df;
+  background-image:
+    linear-gradient(rgba(0, 80, 135, 0.08) 1rpx, transparent 1rpx),
+    linear-gradient(90deg, rgba(0, 80, 135, 0.08) 1rpx, transparent 1rpx);
+  background-size: 48rpx 48rpx;
+  font-family: 'PingFang SC', -apple-system, 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  color: #1e2a3a;
+}
+
+button {
+  margin: 0;
+}

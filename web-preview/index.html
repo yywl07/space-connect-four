@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="linen" data-glow="on">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>空间四子棋</title>
+  <link rel="stylesheet" href="./styles.css?v=11" />
+</head>
+<body>
+  <div class="phone-frame">
+
+    <!-- Top bar — visible when sidebar is CLOSED -->
+    <header class="top-bar hidden" id="topBar">
+      <button class="player-pill" id="playerPillTop" type="button" aria-label="当前玩家">
+        <span class="player-glyph" id="pillGlyphTop">○</span>
+        <span id="pillLabelTop">红方回合</span>
+        <svg class="chev" viewBox="0 0 10 6" fill="none" stroke="currentColor"
+             stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="1.5,1.5 5,4.5 8.5,1.5" />
+        </svg>
+      </button>
+      <div class="circle-timer timer-top" id="timerTop">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <circle class="circle-timer-track" cx="24" cy="24" r="20" stroke-width="3" fill="none"/>
+          <circle class="circle-timer-bar" id="timerBarTop" cx="24" cy="24" r="20"
+                  stroke-width="3" fill="none" stroke-linecap="round"
+                  stroke-dasharray="125.66" stroke-dashoffset="0"/>
+        </svg>
+        <span class="circle-timer-num" id="timerNumTop">30</span>
+      </div>
+    </header>
+
+    <!-- Stage -->
+    <div class="stage">
+
+      <!-- Board wrap (always visible; dims when sidebar opens) -->
+      <div class="board-wrap dimmed" id="boardWrap">
+        <div class="board-head">
+          <div class="lyr">LAYER</div>
+          <div class="lyr-num" id="boardTitle">1</div>
+        </div>
+        <div class="big-board" id="bigBoard"></div>
+      </div>
+
+      <!-- Action row — visible when sidebar is CLOSED -->
+      <div class="action-row-bottom hidden" id="actionRowBottom">
+        <button class="icon-btn undo" id="undoBtn" type="button" disabled aria-label="悔棋">
+          <span class="ib-icon">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7 H10 a3.5 3.5 0 0 1 0 7 H6"/>
+              <polyline points="5.5,4 2.5,7 5.5,10"/>
+            </svg>
+          </span>
+          <span class="ib-label">悔棋</span>
+        </button>
+        <button class="icon-btn hint" id="hintBtn" type="button" aria-label="提示">
+          <span class="ib-icon">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 2 a4.5 4.5 0 0 1 4.5 4.5 c0 1.8-1.2 2.8-2 4 H5.5 c-.8-1.2-2-2.2-2-4 A4.5 4.5 0 0 1 8 2 Z"/>
+              <line x1="6.5" y1="13" x2="9.5" y2="13"/>
+              <line x1="7" y1="14.7" x2="9" y2="14.7"/>
+            </svg>
+          </span>
+          <span class="ib-label">提示</span>
+        </button>
+        <button class="icon-btn view3d" id="view3dBtn" type="button" aria-label="三维视图">
+          <span class="ib-icon">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor"
+                 stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 1.5 L14 4.5 L14 11.5 L8 14.5 L2 11.5 L2 4.5 Z"/>
+              <line x1="8" y1="1.5" x2="8" y2="14.5"/>
+              <line x1="2" y1="4.5" x2="14" y2="4.5"/>
+              <line x1="2" y1="8" x2="14" y2="8"/>
+            </svg>
+          </span>
+          <span class="ib-label">三维</span>
+        </button>
+        <button class="icon-btn restart" id="restartBtn" type="button" aria-label="重开">
+          <span class="ib-icon">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="13,3 13,7 9,7"/>
+              <path d="M12.5 7.5 A5 5 0 1 0 11 11.5"/>
+            </svg>
+          </span>
+          <span class="ib-label">重开</span>
+        </button>
+      </div>
+
+      <!-- Left rail — visible when sidebar is OPEN -->
+      <aside class="left-rail visible" id="leftRail" aria-label="对局信息">
+        <div class="rail-group">
+          <button class="player-pill" id="playerPillRail" type="button" aria-label="当前玩家">
+            <span class="player-glyph" id="pillGlyphRail">○</span>
+            <span id="pillLabelRail">红方回合</span>
+            <svg class="chev" viewBox="0 0 10 6" fill="none" stroke="currentColor"
+                 stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="1.5,1.5 5,4.5 8.5,1.5" />
+            </svg>
+          </button>
+          <div class="circle-timer timer-rail" id="timerRail">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <circle class="circle-timer-track" cx="24" cy="24" r="20" stroke-width="3" fill="none"/>
+              <circle class="circle-timer-bar" id="timerBarRail" cx="24" cy="24" r="20"
+                      stroke-width="3" fill="none" stroke-linecap="round"
+                      stroke-dasharray="125.66" stroke-dashoffset="0"/>
+            </svg>
+            <span class="circle-timer-num" id="timerNumRail">30</span>
+          </div>
+        </div>
+        <div class="rail-group">
+          <button class="icon-btn undo" id="undoBtnRail" type="button" disabled aria-label="悔棋">
+            <span class="ib-icon">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor"
+                   stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 7 H10 a3.5 3.5 0 0 1 0 7 H6"/>
+                <polyline points="5.5,4 2.5,7 5.5,10"/>
+              </svg>
+            </span>
+            <span class="ib-label">悔棋</span>
+          </button>
+          <button class="icon-btn hint" id="hintBtnRail" type="button" aria-label="提示">
+            <span class="ib-icon">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor"
+                   stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 2 a4.5 4.5 0 0 1 4.5 4.5 c0 1.8-1.2 2.8-2 4 H5.5 c-.8-1.2-2-2.2-2-4 A4.5 4.5 0 0 1 8 2 Z"/>
+                <line x1="6.5" y1="13" x2="9.5" y2="13"/>
+                <line x1="7" y1="14.7" x2="9" y2="14.7"/>
+              </svg>
+            </span>
+            <span class="ib-label">提示</span>
+          </button>
+          <button class="icon-btn view3d" id="view3dBtnRail" type="button" aria-label="三维视图">
+            <span class="ib-icon">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor"
+                   stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 1.5 L14 4.5 L14 11.5 L8 14.5 L2 11.5 L2 4.5 Z"/>
+                <line x1="8" y1="1.5" x2="8" y2="14.5"/>
+                <line x1="2" y1="4.5" x2="14" y2="4.5"/>
+                <line x1="2" y1="8" x2="14" y2="8"/>
+              </svg>
+            </span>
+            <span class="ib-label">三维</span>
+          </button>
+          <button class="icon-btn restart" id="restartBtnRail" type="button" aria-label="重开">
+            <span class="ib-icon">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor"
+                   stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="13,3 13,7 9,7"/>
+                <path d="M12.5 7.5 A5 5 0 1 0 11 11.5"/>
+              </svg>
+            </span>
+            <span class="ib-label">重开</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Right sidebar — grip toggles open/closed -->
+      <aside class="sidebar" id="sidebar" aria-label="层级">
+        <button class="sidebar-grip" id="sidebarGrip" type="button" aria-label="切换侧边栏">
+          <svg viewBox="0 0 10 14" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3.5,2 8,7 3.5,12" />
+          </svg>
+        </button>
+        <div class="sidebar-labels" id="sidebarLabels"></div>
+        <div class="sidebar-thumbs" id="sidebarThumbs"></div>
+      </aside>
+
+    </div><!-- /stage -->
+
+    <!-- Skin picker overlay -->
+    <div class="skin-overlay" id="skinOverlay">
+      <div class="skin-panel">
+        <div class="skin-heading">选择棋子</div>
+
+        <!-- Two player slots -->
+        <div class="player-slots">
+          <div class="player-slot active" id="slotP1">
+            <span class="slot-label">玩家 1</span>
+            <span class="slot-emoji" id="slotEmojiP1">○</span>
+          </div>
+          <span class="slot-vs">VS</span>
+          <div class="player-slot" id="slotP2">
+            <span class="slot-label">玩家 2</span>
+            <span class="slot-emoji" id="slotEmojiP2">✕</span>
+          </div>
+        </div>
+
+        <!-- Custom emoji input -->
+        <div class="emoji-input-row">
+          <input class="emoji-text-input" id="emojiTextInput"
+                 type="text" placeholder="输入任意 emoji…" maxlength="4" />
+          <button class="emoji-confirm-btn" id="emojiConfirmBtn" type="button">设置</button>
+        </div>
+
+        <!-- Quick-select grid (built by JS) -->
+        <div class="emoji-quick-grid" id="emojiQuickGrid"></div>
+
+        <div class="mode-toggle">
+          <button class="mode-btn active" id="modePvP"  type="button">👥 双人对战</button>
+          <button class="mode-btn"        id="modePvAI" type="button">🤖 人机对战</button>
+        </div>
+        <button class="skin-start-btn" id="skinStartBtn" type="button">开始游戏</button>
+      </div>
+    </div>
+
+    <!-- 3D View overlay -->
+    <div class="view3d-overlay hidden" id="view3dOverlay" role="dialog" aria-modal="true">
+      <div class="view3d-card">
+        <div class="view3d-eyebrow">全局视图</div>
+        <div class="view3d-board-wrap" id="view3dBoard" aria-hidden="true"></div>
+        <p class="view3d-hint" id="view3dHint">← 拖动旋转 →</p>
+        <button class="view3d-close" id="view3dCloseBtn" type="button">关闭</button>
+      </div>
+    </div>
+
+    <!-- Win overlay -->
+    <div class="win-overlay hidden" id="winOverlay" role="dialog" aria-modal="true">
+      <div class="win-card">
+        <div class="win-eyebrow" id="winEyebrow">GAME</div>
+        <h2 class="win-title" id="winTitle">红方获胜</h2>
+        <div class="win-board-3d" id="winBoard3d" aria-hidden="true"></div>
+        <p class="win-hint" id="winHint"></p>
+        <div class="win-actions">
+          <button class="win-restart" id="winRestartBtn" type="button">再来一局</button>
+          <button class="win-skin-btn" id="winSkinBtn" type="button">换个皮肤再来</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /phone-frame -->
+  <script src="./app.js?v=11"></script>
+</body>
+</html>

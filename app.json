@@ -1,0 +1,13 @@
+{
+  "pages": [
+    "pages/index/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "空间四子棋",
+    "navigationBarBackgroundColor": "#faf7f0",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#faf7f0"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

@@ -1,0 +1,237 @@
+<view class="screen">
+
+  <!-- ══ STAGE ══ -->
+  <view class="stage">
+
+    <!-- Board wrap: always visible, dimmed when sidebar open -->
+    <view class="board-wrap {{sidebarOpen ? 'dimmed' : ''}}">
+      <view class="board-head">
+        <text class="bh-lyr">LAYER</text>
+        <text class="bh-num">{{currentLayerIndex + 1}}</text>
+      </view>
+      <view class="big-board">
+        <view
+          wx:for="{{layerCells}}"
+          wx:key="key"
+          class="board-cell {{item.player ? 'cell-' + item.player : ''}} {{item.winCell ? 'cell-win' : ''}} {{item.isLast ? 'cell-last' : ''}} {{item.isPreview ? 'cell-preview' : ''}}"
+          bindtap="handleCellTap"
+          data-x="{{item.x}}"
+          data-y="{{item.y}}"
+          data-z="{{item.z}}"
+        >
+          <view class="board-cell-inner">
+            <text wx:if="{{item.player === 'red'}}" class="piece piece-red">○</text>
+            <text wx:elif="{{item.player === 'blue'}}" class="piece piece-blue">✕</text>
+            <text wx:elif="{{item.isPreview && playerPillClass === 'red'}}" class="piece piece-red ghost">○</text>
+            <text wx:elif="{{item.isPreview && playerPillClass === 'blue'}}" class="piece piece-blue ghost">✕</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- Top bar: visible when sidebar CLOSED -->
+    <view class="top-bar {{sidebarOpen ? '' : 'visible'}}">
+      <view class="player-pill {{playerPillClass}}" bindtap="toggleSidebar">
+        <text class="player-glyph">{{glyphChar}}</text>
+        <text class="player-label">{{playerText}}</text>
+        <text class="chev">▾</text>
+      </view>
+      <view class="circle-timer">
+        <view class="circle-timer-ring {{timerDanger ? 'danger' : playerPillClass}}"></view>
+        <text class="circle-timer-num {{timerDanger ? 'danger' : ''}}">{{timerDisplay}}</text>
+      </view>
+    </view>
+
+    <!-- Action row: visible when sidebar CLOSED -->
+    <view class="action-row-bottom {{sidebarOpen ? '' : 'visible'}}">
+      <view class="icon-btn {{canUndo ? 'undo' : 'undo disabled'}}" bindtap="undoMove">
+        <view class="ib-icon">↩</view>
+        <text class="ib-label">悔棋</text>
+      </view>
+      <view class="icon-btn hint" bindtap="showHint">
+        <view class="ib-icon">✦</view>
+        <text class="ib-label">提示</text>
+      </view>
+      <view class="icon-btn view3d" bindtap="showView3D">
+        <view class="ib-icon">⬡</view>
+        <text class="ib-label">三维</text>
+      </view>
+      <view class="icon-btn restart" bindtap="restart">
+        <view class="ib-icon">↺</view>
+        <text class="ib-label">重开</text>
+      </view>
+    </view>
+
+    <!-- Left rail: visible when sidebar OPEN -->
+    <view class="left-rail {{sidebarOpen ? 'visible' : ''}}">
+      <view class="rail-group top-group">
+        <view class="player-pill {{playerPillClass}}" bindtap="toggleSidebar">
+          <text class="player-glyph">{{glyphChar}}</text>
+          <text class="player-label">{{playerText}}</text>
+          <text class="chev">▾</text>
+        </view>
+        <view class="circle-timer timer-lg">
+          <view class="circle-timer-ring {{timerDanger ? 'danger' : playerPillClass}}"></view>
+          <text class="circle-timer-num {{timerDanger ? 'danger' : ''}}">{{timerDisplay}}</text>
+        </view>
+      </view>
+      <view class="rail-group btn-group">
+        <view class="icon-btn {{canUndo ? 'undo' : 'undo disabled'}}" bindtap="undoMove">
+          <view class="ib-icon">↩</view>
+          <text class="ib-label">悔棋</text>
+        </view>
+        <view class="icon-btn hint" bindtap="showHint">
+          <view class="ib-icon">✦</view>
+          <text class="ib-label">提示</text>
+        </view>
+        <view class="icon-btn view3d" bindtap="showView3D">
+          <view class="ib-icon">⬡</view>
+          <text class="ib-label">三维</text>
+        </view>
+        <view class="icon-btn restart" bindtap="restart">
+          <view class="ib-icon">↺</view>
+          <text class="ib-label">重开</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- Right sidebar: layer selector -->
+    <view class="sidebar {{sidebarOpen ? '' : 'closed'}}">
+      <view class="sidebar-grip" bindtap="toggleSidebar">
+        <text class="grip-chev {{sidebarOpen ? '' : 'flipped'}}">‹</text>
+      </view>
+      <view class="sidebar-body">
+        <view class="sidebar-labels">
+          <view
+            wx:for="{{sidebarThumbs}}"
+            wx:key="z"
+            class="sidebar-label {{item.active ? ('active ' + (playerPillClass === 'red' ? 'red-turn' : 'blue-turn')) : ''}}"
+            bindtap="selectLayer"
+            data-z="{{item.z}}"
+          >
+            <text class="lbl-text">L{{item.z + 1}}</text>
+          </view>
+        </view>
+        <view class="sidebar-thumbs">
+          <view
+            wx:for="{{sidebarThumbs}}"
+            wx:key="z"
+            class="thumb {{item.active ? ('active ' + (playerPillClass === 'red' ? 'red-turn' : 'blue-turn')) : ''}}"
+            bindtap="selectLayer"
+            data-z="{{item.z}}"
+          >
+            <view class="mini-grid-sb">
+              <view
+                wx:for="{{item.cells}}"
+                wx:key="key"
+                wx:for-item="cell"
+                class="mini-cell {{cell.player}} {{cell.recent ? 'recent' : ''}} {{cell.hint ? 'hint' : ''}}"
+              ></view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+  </view><!-- /stage -->
+
+  <!-- ══ PREVIEW BAR ══ -->
+  <view class="preview-bar {{hasPreview && !sidebarOpen ? 'visible' : ''}}">
+    <view class="preview-btn preview-cancel" bindtap="cancelPreview">取消</view>
+    <view class="preview-btn preview-confirm {{playerPillClass}}" bindtap="confirmDrop">确认落子</view>
+  </view>
+
+  <!-- ══ 3D VIEW OVERLAY ══ -->
+  <view class="view3d-overlay" hidden="{{!view3dOpen}}" bindtap="closeView3D">
+    <view class="view3d-card" catchtap="">
+      <text class="view3d-title">三维视图</text>
+      <view class="view3d-board-wrap">
+        <view
+          class="view3d-space-board"
+          style="{{view3dBoardStyle}}"
+          catchtouchstart="onView3DDragStart"
+          catchtouchmove="onView3DDragMove"
+          bindtouchend="onView3DDragEnd"
+        >
+          <view
+            wx:for="{{view3dLayers}}"
+            wx:key="z"
+            class="win-layer"
+            style="transform: translateZ({{item.zOffset}}rpx)"
+          >
+            <view
+              wx:for="{{item.slots}}"
+              wx:key="key"
+              wx:for-item="slot"
+              class="win-slot {{slot.player}}"
+            >
+              <view class="win-slot-inner">
+                <text wx:if="{{slot.player === 'red'}}"  class="tiny-piece red">○</text>
+                <text wx:elif="{{slot.player === 'blue'}}" class="tiny-piece blue">✕</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <text class="view3d-hint">← 拖动旋转 →</text>
+      <view class="view3d-close-btn" bindtap="closeView3D">关闭</view>
+    </view>
+  </view>
+
+  <!-- ══ WIN OVERLAY ══ -->
+  <view class="win-overlay" hidden="{{!over}}">
+    <view class="win-card">
+      <text class="win-eyebrow">GAME · 共 {{winMoveCount}} 手</text>
+      <text class="win-title {{winTitleClass}}">{{winTitle}}</text>
+      <text class="win-subtitle">{{winSubtitle}}</text>
+
+      <view class="win-board-3d">
+        <view
+          class="win-space-board {{winAutoSpin ? 'auto-spin' : ''}}"
+          style="{{winBoardStyle}}"
+          catchtouchstart="onWinDragStart"
+          catchtouchmove="onWinDragMove"
+          bindtouchend="onWinDragEnd"
+          bindanimationend="onWinAutoSpinEnd"
+        >
+          <view
+            wx:for="{{winLayers}}"
+            wx:key="z"
+            class="win-layer"
+            style="transform: translateZ({{item.zOffset}}rpx)"
+          >
+            <view
+              wx:for="{{item.slots}}"
+              wx:key="key"
+              wx:for-item="slot"
+              class="win-slot {{slot.player}} {{slot.winCell ? 'win-cell' : ''}}"
+            >
+              <view class="win-slot-inner">
+                <text wx:if="{{slot.player === 'red'}}"  class="tiny-piece red">○</text>
+                <text wx:elif="{{slot.player === 'blue'}}" class="tiny-piece blue">✕</text>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- Confetti -->
+        <view
+          wx:for="{{particles}}"
+          wx:key="id"
+          wx:for-item="p"
+          class="confetti-particle {{p.className}}"
+          style="{{p.styleStr}}"
+        >
+          <view wx:if="{{p.className === 'p-cross'}}" class="p-cross-bar p-cross-bar-1"></view>
+          <view wx:if="{{p.className === 'p-cross'}}" class="p-cross-bar p-cross-bar-2"></view>
+        </view>
+      </view>
+
+      <text class="win-drag-hint">{{winDragHintVisible ? '← 拖动旋转 →' : ' '}}</text>
+      <view class="win-restart-btn" bindtap="restart">
+        <text>再来一局</text>
+      </view>
+    </view>
+  </view>
+
+</view>
